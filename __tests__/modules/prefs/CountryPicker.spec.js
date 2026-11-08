@@ -78,6 +78,54 @@ describe('CountryPicker', () => {
         expect(rows(picker).every(r => r.visible !== false)).toBe(true);
     });
 
+    describe('selected only', () => {
+        const visible = (picker) => rows(picker).filter(r => r.visible !== false).map(r => r.title);
+
+        it('has the toggle next to the search entry in the header', () => {
+            const picker = cityPicker(new FakeSettings());
+            expect(picker.group.header_suffix.children).toEqual([picker._selectedOnly, picker._search]);
+            expect(picker._selectedOnly.label).toBe('Selected only');
+        });
+
+        it('shows only checked rows when on and everything when off', () => {
+            const picker = cityPicker(new FakeSettings({[CITIES_KEY]: ['Japan', 'France']}));
+            picker.populate(NAMES);
+            picker._selectedOnly.userSet(true);
+            expect(visible(picker)).toEqual(['France', 'Japan']);
+            picker._selectedOnly.userSet(false);
+            expect(visible(picker)).toEqual(titles(picker));
+        });
+
+        it('combines with the search query', () => {
+            const picker = cityPicker(new FakeSettings({[CITIES_KEY]: ['Japan', 'France']}));
+            picker.populate(NAMES);
+            picker._selectedOnly.userSet(true);
+            picker._search.type('ja');
+            expect(visible(picker)).toEqual(['Japan']);
+            picker._search.type('can');
+            expect(visible(picker)).toEqual([]);
+        });
+
+        it('keeps a just-unchecked row visible until the filter or search changes', () => {
+            const picker = cityPicker(new FakeSettings({[CITIES_KEY]: ['Japan', 'France']}));
+            picker.populate(NAMES);
+            picker._selectedOnly.userSet(true);
+            checkOf(picker, 'Japan').userSet(false);
+            expect(visible(picker)).toEqual(['France', 'Japan']);
+            checkOf(picker, 'Japan').userSet(true);
+            checkOf(picker, 'France').userSet(false);
+            picker._search.type('');
+            expect(visible(picker)).toEqual(['Japan']);
+        });
+
+        it('applies to rows populated while on', () => {
+            const picker = cityPicker(new FakeSettings({[CITIES_KEY]: ['Japan']}));
+            picker._selectedOnly.userSet(true);
+            picker.populate(NAMES);
+            expect(visible(picker)).toEqual(['Japan']);
+        });
+    });
+
     it('writes country names as "as" on toggle', () => {
         const settings = new FakeSettings();
         const picker = cityPicker(settings);

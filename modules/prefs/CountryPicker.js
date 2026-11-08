@@ -20,7 +20,15 @@ export default class CountryPicker {
         this._search = new Gtk.SearchEntry();
         this._search.connect('search-changed', () => this._filter());
 
-        this.group = new Adw.PreferencesGroup({title, header_suffix: this._search});
+        // "Selected only" narrows the list to checked rows (combined with the search query).
+        this._selectedOnly = new Gtk.ToggleButton({label: 'Selected only', valign: Gtk.Align.CENTER});
+        this._selectedOnly.connect('toggled', () => this._filter());
+
+        const header = new Gtk.Box({orientation: Gtk.Orientation.HORIZONTAL, spacing: 6, valign: Gtk.Align.CENTER});
+        header.append(this._selectedOnly);
+        header.append(this._search);
+
+        this.group = new Adw.PreferencesGroup({title, header_suffix: header});
         this._status = null;
         this._showStatus(LOADING);
     }
@@ -57,6 +65,7 @@ export default class CountryPicker {
         this._updating = true;
         for (const {name, check} of this._rows) check.active = saved.includes(this._selectionValue(name));
         this._updating = false;
+        this._filter();
         this._updateCount();
     }
 
@@ -78,13 +87,18 @@ export default class CountryPicker {
 
     _filter() {
         const query = this._search.get_text().toLowerCase();
-        this._rows.forEach(({name, row}) => { row.visible = name.toLowerCase().includes(query); });
+        const selectedOnly = this._selectedOnly.active;
+        this._rows.forEach(({name, check, row}) => {
+            row.visible = name.toLowerCase().includes(query) && (!selectedOnly || check.active);
+        });
     }
 
     _updateCount() {
         this.group.description = `${this._rows.filter(({check}) => check.active).length} selected`;
     }
 
+    // Deliberately does not re-filter: a row unchecked while "Selected only" is on stays visible
+    // (so an accidental uncheck can be undone) until the filter or search next changes.
     _onToggled() {
         if (this._updating) return;
         this._updateCount();

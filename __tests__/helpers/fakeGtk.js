@@ -89,6 +89,11 @@ class CheckButton extends Widget {
     userSet(v) { this.active = v; this.emit('toggled'); }
 }
 
+// Like Gtk.ToggleButton: a user toggle flips `active` and emits toggled.
+class ToggleButton extends Widget {
+    userSet(v) { this.active = v; this.emit('toggled'); }
+}
+
 // Like Gtk.SearchEntry: typing sets the text and emits search-changed.
 class SearchEntry extends Widget {
     get_text() { return this.text ?? ''; }
@@ -187,7 +192,7 @@ class Window extends Widget {
 
 const simple = (name) => ({[name]: class extends Widget {}})[name];
 
-export const fakes = {CssProvider, TextView, StringList, ComboRow, SwitchRow, SpinRow, EntryRow, ExpanderRow, ColorDialogButton, RGBA, Label, Button, Adjustment, CheckButton, SearchEntry, Window};
+export const fakes = {CssProvider, TextView, StringList, ComboRow, SwitchRow, SpinRow, EntryRow, ExpanderRow, ColorDialogButton, RGBA, Label, Button, Adjustment, CheckButton, ToggleButton, SearchEntry, Window};
 
 Object.assign(Gtk, {
     Box: simple('Box'), Image: simple('Image'), ScrolledWindow: simple('ScrolledWindow'),
@@ -196,7 +201,7 @@ Object.assign(Gtk, {
     STYLE_PROVIDER_PRIORITY_APPLICATION: 600,
     WrapMode: {WORD_CHAR: 3},
     Label, Button, Adjustment,
-    CheckButton, SearchEntry,
+    CheckButton, ToggleButton, SearchEntry,
     Orientation: {VERTICAL: 1, HORIZONTAL: 0},
     Align: {START: 1, END: 2, CENTER: 3},
     PolicyType: {NEVER: 2, AUTOMATIC: 1},
